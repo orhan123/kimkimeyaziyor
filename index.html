@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kim Kime Yazıyor? WhatsApp sohbet kartları</title>
+<meta name="description" content="WhatsApp sohbetini yükle; kim daha çok yazıyor, günaydın'ı kim diyor, küslük rekorunuz kaç saat, paylaşılabilir pixel-art kartlarla gör. Sohbetin telefonundan çıkmaz.">
+<meta property="og:title" content="Kim Kime Yazıyor?">
+<meta property="og:description" content="Sevgilin sana mı daha çok yazıyor, sen mi? WhatsApp sohbetinden pixel-art kartlar. Sohbetin telefonundan çıkmaz.">
+<meta name="theme-color" content="#24163f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5fa2' d='M1 0h6v1h1v3H7v1H3v1H2v1H1V5H0V1h1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#24163f;--bg2:#3a1f5c;--ink:#fff4e6;--pink:#ff5fa2;--yel:#ffd23f;--cyan:#3ee0cf;--mut:#cbb8e8}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip;
+  background-image:linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);background-size:24px 24px}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(40px,9vw,72px);line-height:1.02;margin:12px 0 8px;font-weight:700;letter-spacing:.5px}
+h1 span{color:var(--pink)}
+h2{font-size:26px;margin:0 0 12px}
+p{margin:0 0 12px}
+.lead{font-size:20px;color:var(--mut);max-width:34em}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center}
+.phone{justify-self:center;width:min(260px,70vw);aspect-ratio:9/16;background:var(--pink);border:6px solid var(--ink);box-shadow:10px 10px 0 #000;padding:18px;display:flex;flex-direction:column;gap:10px;image-rendering:pixelated}
+.phone b{font-size:15px;background:var(--bg);color:var(--ink);padding:4px 8px;align-self:flex-start}
+.phone .t{font-size:26px;line-height:1.05;color:#120a22;font-weight:700}
+.pb{height:30px;background:repeating-linear-gradient(90deg,var(--bg) 0 18px,transparent 18px 22px)}
+.pb.s{width:62%}.pb.k{width:38%;background:repeating-linear-gradient(90deg,var(--yel) 0 18px,transparent 18px 22px)}
+.phone small{color:#120a22;font-size:14px;margin-top:auto}
+.drop{margin-top:20px;border:4px dashed var(--ink);padding:22px;background:var(--bg2);text-align:center}
+.drop.over{border-color:var(--yel);background:#4a2a75}
+.btn{font:inherit;font-weight:600;font-size:18px;min-height:48px;padding:10px 20px;border:4px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:5px 5px 0 #000;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn:focus-visible,input:focus-visible+label,[data-tab]:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+.btn.primary{background:var(--yel);color:#120a22}
+.btn.big{font-size:22px;padding:14px 28px}
+.btn[disabled]{opacity:.7;cursor:default}
+.privacy{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:var(--cyan);font-size:16px}
+.err{margin-top:16px;background:#ff4d4d;color:#120a22;padding:12px 16px;border:4px solid var(--ink);font-weight:600}
+section.box{margin-top:40px;background:var(--bg2);border:4px solid var(--ink);padding:22px;box-shadow:8px 8px 0 #000}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+[data-tab]{font:inherit;font-size:17px;min-height:44px;padding:6px 16px;border:3px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+[data-tab][aria-selected=true]{background:var(--ink);color:var(--bg)}
+ol{margin:0;padding-left:1.4em}ol li{margin:6px 0}
+.faq details{border-top:3px solid rgba(255,255,255,.15);padding:10px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
+#view-busy{text-align:center;padding:120px 0}
+.loader{width:72px;height:24px;margin:0 auto 20px;background:repeating-linear-gradient(90deg,var(--pink) 0 18px,transparent 18px 26px);animation:l 1s steps(4) infinite}
+@keyframes l{from{background-position:0}to{background-position:104px}}
+.rhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.toggle{display:flex;align-items:center;gap:10px;font-size:18px;cursor:pointer;min-height:44px}
+.toggle input{width:24px;height:24px;accent-color:var(--pink)}
+.cards{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px}
+.card{flex:0 0 min(300px,78vw);margin:0;scroll-snap-align:center}
+.card img{width:100%;display:block;border:4px solid var(--ink);box-shadow:6px 6px 0 #000;image-rendering:pixelated}
+.card-actions{display:flex;gap:10px;margin-top:14px}.card-actions .btn{flex:1}
+.hint{color:var(--mut);font-size:15px}
+.premium{margin-top:32px;background:var(--yel);color:#120a22;border:4px solid var(--ink);padding:20px;box-shadow:8px 8px 0 #000}
+.premium .btn{background:#120a22;color:var(--yel);border-color:#120a22}
+footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#120a22;padding:12px 18px;border:3px solid #000;font-weight:600;max-width:90vw;z-index:9}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.phone{display:none}}
+@media(prefers-reduced-motion:reduce){.loader{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div id="view-start">
+    <div class="hero">
+      <div>
+        <h1>Kim kime <span>yazıyor?</span></h1>
+        <p class="lead">WhatsApp sohbetini yükle; kim daha çok yazıyor, günaydın'ı kim diyor, küslük rekorunuz kaç saat, hepsini paylaşılabilir kartlarla gör.</p>
+        <div class="drop" id="drop">
+          <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip" hidden>
+          <label for="file" class="btn primary big" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Sohbet dosyanı seç</label>
+          <p class="hint" style="margin:12px 0 0">.txt ya da .zip. Bilgisayardaysan dosyayı buraya sürükleyebilirsin.</p>
+        </div>
+        <div class="err" id="err" hidden></div>
+        <p class="privacy">🔒 <span>Sohbetin telefonundan çıkmaz. Analiz tamamen bu sayfada, senin cihazında yapılır; hiçbir sunucuya yüklenmez.</span></p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <b>KİM KİME YAZIYOR</b>
+        <div class="t">A. daha çok yazıyor</div>
+        <div class="pb s"></div><div class="pb k"></div>
+        <div class="t" style="font-size:20px;margin-top:10px">Küslük rekoru: 31 saat</div>
+        <small>Örnek kart</small>
+      </div>
+    </div>
+
+    <section class="box" aria-labelledby="how">
+      <h2 id="how">Sohbet dosyası nasıl alınır?</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="android" aria-selected="true">Android</button>
+        <button type="button" data-tab="ios" aria-selected="false">iPhone</button>
+      </div>
+      <ol data-panel="android">
+        <li>WhatsApp'ta sohbeti aç, sağ üstteki <b>⋮</b> menüsüne dokun.</li>
+        <li><b>Diğer → Sohbeti dışa aktar</b> de, <b>Medya olmadan</b>'ı seç.</li>
+        <li><b>Dosyalara kaydet</b> ya da <b>İndirilenler</b>'i seç.</li>
+        <li>Bu sayfaya dön, <b>Sohbet dosyanı seç</b>'e bas ve kaydettiğin dosyayı seç.</li>
+      </ol>
+      <ol data-panel="ios" hidden>
+        <li>WhatsApp'ta sohbeti aç, en üstteki kişi ya da grup adına dokun.</li>
+        <li>Aşağı kaydır, <b>Sohbeti Dışa Aktar</b> de, <b>Medya Ekleme</b>'yi seç.</li>
+        <li><b>Dosyalar'a Kaydet</b>'i seç.</li>
+        <li>Bu sayfaya dön, <b>Sohbet dosyanı seç</b>'e bas ve .zip dosyasını seç.</li>
+      </ol>
+    </section>
+
+    <section class="box faq" aria-labelledby="faq">
+      <h2 id="faq">Sık sorulanlar</h2>
+      <details><summary>Sohbetim bir yere gönderiliyor mu?</summary><p>Hayır. Dosya senin tarayıcında okunur ve sayfayı kapatınca silinir. Sayfa sadece "bir analiz yapıldı" gibi isimsiz sayılar tutar; mesaj, isim ya da dosya içeriği asla gönderilmez.</p></details>
+      <details><summary>Kartlarda isimler görünüyor mu?</summary><p>Varsayılan olarak sadece baş harfler görünür. İstersen sonuç ekranında "İsimleri göster"i açabilirsin.</p></details>
+      <details><summary>WhatsApp'ın resmi uygulaması mı?</summary><p>Hayır. Bu sayfanın WhatsApp ya da Meta ile bir bağlantısı yoktur.</p></details>
+      <details><summary>Grup sohbetleri olur mu?</summary><p>Olur. Grupta en geveze kişi, sessiz kahraman ve "sohbet katili" kartları çıkar.</p></details>
+    </section>
+  </div>
+
+  <div id="view-busy" hidden>
+    <div class="loader"></div>
+    <p style="font-size:22px">Mesajlar sayılıyor...</p>
+    <p class="hint">Büyük sohbetlerde birkaç saniye sürebilir. Dosya cihazından çıkmıyor.</p>
+  </div>
+
+  <div id="view-result" hidden>
+    <div class="rhead">
+      <div>
+        <h1 style="font-size:clamp(34px,7vw,56px)">Kartların <span>hazır</span></h1>
+        <p class="hint" style="margin:0"><span id="kind-note"></span> · <span id="card-count"></span> · yana kaydır</p>
+      </div>
+      <label class="toggle"><input type="checkbox" id="names"> İsimleri göster</label>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="hint">Paylaş'a basınca WhatsApp durumuna, Instagram hikâyesine ya da istediğin yere gönderebilirsin.</p>
+
+    <div class="premium">
+      <h2>Detaylı çift raporu geliyor</h2>
+      <p>Ay ay kim daha çok yazmış, kavga sonrası ilk kim yazıyor, en tatlı gününüz... Henüz satışta değil; ilgilenen olursa hazırlayacağız (tahmini fiyat 49 TL).</p>
+      <button type="button" class="btn" id="premium">İlgileniyorum</button>
+      <p id="premium-note" hidden style="margin-top:12px">Teşekkürler! Hazır olunca bu sayfada duyuracağız. Senden hiçbir bilgi almadık.</p>
+    </div>
+
+    <p style="margin-top:28px"><button type="button" class="btn" id="again">Başka bir sohbet dene</button></p>
+  </div>
+
+  <footer>
+    Kim Kime Yazıyor · WhatsApp veya Meta ile bağlantılı değildir · Sohbetler cihazında işlenir, saklanmaz
+  </footer>
+</main>
+<div id="toast" hidden role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
