@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kim Kime Yazıyor sayaç</title>
+<style>
+body{margin:0;background:#24163f;color:#fff4e6;font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px}
+h1{font-size:28px;margin:0 0 6px}p{color:#cbb8e8;margin:0 0 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid #4a3570;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:#ffd23f}
+tr.total td{font-weight:700;color:#3ee0cf}
+#st{color:#ffd23f}
+</style>
+</head>
+<body>
+<main>
+<h1>Sayaç</h1>
+<p>Sadece isimsiz olay sayıları. "ref'siz" satırı, linksiz gelenleri (kartın üzerindeki adresi yazanlar dahil) gösterir. <span id="st">Yükleniyor...</span></p>
+<div class="scroll"><table><thead><tr id="h"></tr></thead><tbody id="b"></tbody></table></div>
+</main>
+<script>
+{
+const NS = 'kimkimeyaziyor-2026';
+const EV = [['ziyaret','Ziyaret'],['analiz','Analiz'],['analiz-ikili','İkili'],['analiz-grup','Grup'],['indir','İndir'],['paylas','Paylaş'],['premium-ilgi','İlgileniyorum'],['hata-bicim','Hata: biçim'],['hata-kisa','Hata: kısa'],['hata-dosya','Hata: dosya']];
+const REFS = ['tiktok','reels','shorts','reddit','sideproject','cift1','cift2','cift3','cift4','cift5','test'];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function get(k) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`https://abacus.jasoncameron.dev/get/${NS}/${k}`);
+      if (r.status === 404) return 0;
+      if (r.status === 429) { await wait(5000); continue; }
+      const j = await r.json(); return j.value || 0;
+    } catch (e) { await wait(1000); }
+  }
+  return null;
+}
+const h = document.getElementById('h'), b = document.getElementById('b'), st = document.getElementById('st');
+h.innerHTML = '<th>Kanal</th>' + EV.map(e => `<th>${e[1]}</th>`).join('');
+(async () => {
+  const totals = {};
+  for (const [k] of EV) { totals[k] = await get(k); await wait(350); }
+  const rows = [];
+  const sumRef = Object.fromEntries(EV.map(e => [e[0], 0]));
+  for (const ref of REFS) {
+    const row = {};
+    for (const [k] of EV) { row[k] = await get(ref + '-' + k); sumRef[k] += row[k] || 0; await wait(350); st.textContent = `Yükleniyor... (${ref})`; }
+    if (EV.some(([k]) => row[k])) rows.push([ref, row]);
+  }
+  const none = Object.fromEntries(EV.map(([k]) => [k, totals[k] == null ? null : totals[k] - sumRef[k]]));
+  const tr = (name, row, cls) => `<tr class="${cls||''}"><td>${name}</td>` + EV.map(([k]) => `<td>${row[k] == null ? '?' : row[k].toLocaleString('tr-TR')}</td>`).join('') + '</tr>';
+  b.innerHTML = tr('Toplam', totals, 'total') + tr("ref'siz", none) + rows.map(([n, r]) => tr(n, r)).join('');
+  st.textContent = 'Güncellendi: ' + new Date().toLocaleString('tr-TR');
+})();
+}
+</script>
+</body>
+</html>
