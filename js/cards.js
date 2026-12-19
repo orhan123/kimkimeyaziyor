@@ -39,6 +39,7 @@ const SPR = {
   fire: ['0001000', '0011000', '0011100', '0111110', '1113111', '1133311', '0111110'],
   sleep: ['1111111', '0000011', '0001100', '0110000', '1111111'],
   mask: ['1111111', '1311131', '1111111', '1100011', '0111110'],
+  envelope: ['111111111', '133333331', '113333311', '131131131', '133111331', '133333331', '111111111'],
   bolt: ['000110', '001100', '011000', '111110', '001100', '011000', '110000'],
 };
 
@@ -401,6 +402,9 @@ function sharedDefs() {
     { id: 'ozur', kicker: 'ÖZÜR DİLERİM', val: p => p.sorry, fmt: times, sprite: ['flower', 40, () => C.pink, () => C.green, Y], min: 2,
       title: (w, l) => `Özrü hep ${w} diliyor`, tie: 'Özürde eşitlik var', gtitle: w => `Grubun özür makinesi: ${w}`,
       note: '"Özür dilerim", "kusura bakma", "pardon"' },
+    { id: 'ozlem', kicker: 'ÖZLEM SAYACI', val: p => p.miss, fmt: times, sprite: ['envelope', 40, () => C.pink, () => C.pink, () => C.cream], min: 1,
+      title: (w, l) => `${w} daha çok özlüyor`, tie: 'İkiniz de birbirinizi aynı özlüyorsunuz', gtitle: w => `Grubu en çok özleyen: ${w}`,
+      note: '"Özledim", "özlüyorum", "miss you"' },
     { id: 'soru', kicker: 'SORU MAKİNESİ', val: p => p.questions, fmt: n => n + ' soru', sprite: ['qmark', 44, A],
       title: (w) => `${w} sürekli soru soruyor`, tie: 'İkiniz de meraklısınız', gtitle: w => `Grubun meraklısı: ${w}`,
       note: (w, l) => `Cevaplayan taraf: ${l}` },
@@ -557,6 +561,7 @@ export function buildCards(stats, N) {
     ...base.slice(0, 3),
     hourCard(stats), pick('kahkaha'), emojiCard(stats, N),
     ...base.slice(3),
+    pick('ozlem'),
     pick('soru'), weekdayCard(stats), pick('ozur'), wordCard(stats, N), pick('destan'),
     pick('tamam'), monthCard(stats), pick('medya'), streakCard(stats), pick('silinen'),
     typeCard(stats), summaryCard(stats, N),

@@ -9,6 +9,7 @@ const STOP = new Set(('ve ile de da ki bu şu o bir ben sen biz siz onlar mi mı
 const EMOJI_RE = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
 const MORNING_RE = /\b(günaydın|gunaydin|günaydınn+|gnydn|gnaydın|good morning|morning|gm)\b/iu;
 const LOVE_RE = /(seni seviyorum|seviyorum seni|seni çok seviyorum|love you|ily\b|aşkım|askim|sevgilim|canım|canim|bebeğim|bebegim)/iu;
+const MISS_RE = /(?<!\p{L})([öo]zl(edim|üyorum|uyorum|edin|edik|emişim|emisim|eyeceğim|eyecegim|edinmi|edin mi)|miss(ed)? (you|u)(?!\p{L}))/iu;
 const OK_RE = /^(tamam|tmm|tm|ok|okey|okay|peki|olur|aynen)[.!]*$/iu;
 const LAUGH_RE = /(ha){2,}|(ah){2,}|(sj|js|ks|sk|kd|dk){2,}|asdf|xd\b|😂|🤣|lol\b/iu;
 const SORRY_RE = /(özür dilerim|ozur dilerim|kusura bakma|pardon|affet|sorry)/iu;
@@ -34,7 +35,7 @@ export function computeStats(msgs, opts = {}) {
   const P = name => {
     if (!people.has(name)) people.set(name, {
       name, msgs: 0, words: 0, media: 0, starts: 0, morning: 0, love: 0, ok: 0, laugh: 0, sorry: 0,
-      night: 0, questions: 0, deleted: 0, textMsgs: 0, lastWord: 0, replies: [], wordMap: new Map(), emojiMap: new Map(),
+      night: 0, questions: 0, miss: 0, deleted: 0, textMsgs: 0, lastWord: 0, replies: [], wordMap: new Map(), emojiMap: new Map(),
       longest: 0,
     });
     return people.get(name);
@@ -74,6 +75,7 @@ export function computeStats(msgs, opts = {}) {
       }
       if (MORNING_RE.test(b) && h >= 4 && h < 14) p.morning++;
       if (LOVE_RE.test(b)) p.love++;
+      if (MISS_RE.test(b)) p.miss++;
       if (OK_RE.test(b.trim())) p.ok++;
       if (LAUGH_RE.test(b)) p.laugh++;
       if (SORRY_RE.test(b)) p.sorry++;
