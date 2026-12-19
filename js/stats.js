@@ -34,13 +34,13 @@ export function computeStats(msgs, opts = {}) {
   const P = name => {
     if (!people.has(name)) people.set(name, {
       name, msgs: 0, words: 0, media: 0, starts: 0, morning: 0, love: 0, ok: 0, laugh: 0, sorry: 0,
-      night: 0, questions: 0, lastWord: 0, replies: [], wordMap: new Map(), emojiMap: new Map(),
+      night: 0, questions: 0, deleted: 0, textMsgs: 0, lastWord: 0, replies: [], wordMap: new Map(), emojiMap: new Map(),
       longest: 0,
     });
     return people.get(name);
   };
 
-  const allWords = new Map(), allEmoji = new Map(), perDay = new Map(), perHour = new Array(24).fill(0);
+  const allWords = new Map(), allEmoji = new Map(), perDay = new Map(), perHour = new Array(24).fill(0), perWeekday = new Array(7).fill(0), perMonth = new Map();
   let longestGap = { ms: 0, from: null, to: null, breaker: null };
   let prev = null;
 
@@ -48,14 +48,19 @@ export function computeStats(msgs, opts = {}) {
     const p = P(m.author);
     p.msgs++;
     if (m.kind === 'media') p.media++;
+    if (m.kind === 'deleted') p.deleted++;
     const h = m.t.getHours();
     perHour[h]++;
+    perWeekday[(m.t.getDay() + 6) % 7]++;
+    const mk = m.t.getFullYear() + '-' + String(m.t.getMonth() + 1).padStart(2, '0');
+    perMonth.set(mk, (perMonth.get(mk) || 0) + 1);
     if (h < 5) p.night++;
     const dk = m.t.getFullYear() + '-' + String(m.t.getMonth() + 1).padStart(2, '0') + '-' + String(m.t.getDate()).padStart(2, '0');
     perDay.set(dk, (perDay.get(dk) || 0) + 1);
 
     if (m.kind === 'text') {
       const b = m.body;
+      p.textMsgs++;
       const ws = words(b);
       p.words += ws.length;
       if (b.length > p.longest) p.longest = b.length;
@@ -96,6 +101,7 @@ export function computeStats(msgs, opts = {}) {
     p.topWord = top(p.wordMap)[0] || null;
     p.topEmoji = top(p.emojiMap)[0] || null;
     p.nightShare = p.msgs ? p.night / p.msgs : 0;
+    p.wordsPerMsg = p.textMsgs ? p.words / p.textMsgs : 0;
     delete p.wordMap; delete p.emojiMap; delete p.replies;
   }
 
@@ -118,7 +124,7 @@ export function computeStats(msgs, opts = {}) {
   return {
     total, people: list, isCouple: list.length === 2, isGroup: list.length > 2,
     first, last, spanDays, activeDays, busiest: busiest ? { day: busiest[0], count: busiest[1] } : null,
-    peakHour, perHour, longestGap, bestStreak: best,
+    peakHour, perHour, perWeekday, perMonth: [...perMonth.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1), longestGap, bestStreak: best,
     topWords: top(allWords, 5), topEmoji: top(allEmoji, 5),
   };
 }

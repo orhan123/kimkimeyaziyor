@@ -29,6 +29,16 @@ const SPR = {
   skull: ['0111110', '1111111', '1001001', '1111111', '0111110', '0101010'],
   star: ['0001000', '0011100', '1111111', '0111110', '0110110', '1000001'],
   zzz: ['11110', '00010', '00100', '01000', '11110'],
+  laugh: ['0111110', '1111111', '1311131', '1111111', '1333331', '0133310', '0011100'],
+  qmark: ['011110', '110011', '000011', '000110', '001100', '000000', '001100'],
+  camera: ['00111000', '11111111', '11133111', '11311311', '11311311', '11133111', '11111111'],
+  scroll: ['1111110', '1333311', '1311111', '1333311', '1311111', '1333311', '0111111'],
+  trash: ['0011100', '1111111', '0111110', '0101010', '0101010', '0101010', '0111110'],
+  flower: ['0101010', '1111111', '0113110', '1111111', '0101010', '0002000', '0002000'],
+  cal: ['0100010', '1111111', '1333331', '1313131', '1333331', '1313131', '1111111'],
+  fire: ['0001000', '0011000', '0011100', '0111110', '1113111', '1133311', '0111110'],
+  sleep: ['1111111', '0000011', '0001100', '0110000', '1111111'],
+  mask: ['1111111', '1311131', '1111111', '1100011', '0111110'],
   bolt: ['000110', '001100', '011000', '111110', '001100', '011000', '110000'],
 };
 
@@ -104,7 +114,7 @@ function footer(ctx, t) {
 function bars(ctx, t, rows, y, unit = '') {
   // rows: [{label, value, text}]
   const max = Math.max(1, ...rows.map(r => r.value));
-  const colors = [t.a, t.b, C.yellow, C.cyan, C.pink];
+  const colors = [t.a, t.b, C.yellow, C.cyan, C.pink, C.red].filter(c => c.toLowerCase() !== t.bg.toLowerCase());
   rows.forEach((r, i) => {
     const yy = y + i * 210;
     ctx.fillStyle = t.fg; ctx.font = font(56); ctx.textAlign = 'left';
@@ -193,7 +203,7 @@ function coupleCards(s, N) {
     const fast = p1.replyMedian <= p2.replyMedian ? p1 : p2, slow = fast === p1 ? p2 : p1;
     cards.push({
       id: 'cevap', title: 'Cevap hızı', draw(ctx, t) {
-        header(ctx, t, 'CEVAP HIZI', `${N(fast.name)} şimşek gibi`);
+        header(ctx, t, 'CEVAP HIZI', slow.replyMedian - fast.replyMedian <= Math.max(60000, 0.1 * slow.replyMedian) ? 'İkiniz de aynı hızda cevaplıyorsunuz' : `${N(fast.name)} şimşek gibi`);
         sprite(ctx, 'bolt', W / 2 - 120, 600, 40, C.yellow);
         bars(ctx, t, [fast, slow].map(p => ({ label: N(p.name), value: p.replyMedian, text: fmtDur(p.replyMedian) })), 1080);
         line(ctx, t, 'Ortalama cevap süresi (tipik değer)', 1560, 44);
@@ -321,8 +331,237 @@ function summaryCard(s, N) {
   };
 }
 
+// ---------- ek kartlar ----------
+const WD = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const MSHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+function columns(ctx, t, vals, labels, y, h, every = 1) {
+  const n = vals.length, max = Math.max(1, ...vals);
+  const x0 = 100, w = W - 200, cw = Math.floor(w / n);
+  const peak = vals.indexOf(max);
+  ctx.fillStyle = t.fg; ctx.globalAlpha = 0.12; ctx.fillRect(x0, y, w, h); ctx.globalAlpha = 1;
+  vals.forEach((v, i) => {
+    const bh = Math.round((v / max) * h / 20) * 20;
+    ctx.fillStyle = i === peak ? t.a : t.b;
+    for (let yy = 0; yy < bh; yy += 20) ctx.fillRect(x0 + i * cw + 2, y + h - yy - 16, cw - 4, 16);
+  });
+  ctx.fillStyle = t.fg; ctx.font = font(30, 500); ctx.textAlign = 'center';
+  labels.forEach((l, i) => { if (i % every === 0 || i === peak) ctx.fillText(l, x0 + i * cw + cw / 2, y + h + 44); });
+}
+
+function emojiText(ctx, e, x, y, size) {
+  ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = 'center'; ctx.fillText(e, x, y);
+}
+
+// İkili karşılaştırma kartı
+function vs(o, s, N) {
+  const [p1, p2] = s.people;
+  const v1 = o.val(p1), v2 = o.val(p2);
+  if (v1 + v2 < (o.min ?? 3)) return null;
+  const hi = o.lowWins ? (v1 <= v2 ? p1 : p2) : (v1 >= v2 ? p1 : p2), lo = hi === p1 ? p2 : p1;
+  const tie = Math.abs(v1 - v2) <= Math.max(1, 0.05 * Math.max(v1, v2));
+  return {
+    id: o.id, title: o.kicker, draw(ctx, t) {
+      header(ctx, t, o.kicker, tie && o.tie ? o.tie : o.title(N(hi.name), N(lo.name)));
+      const [sp, px, c1, c2, c3] = o.sprite;
+      const dim = { w: SPR[sp][0].length * px };
+      sprite(ctx, sp, W / 2 - dim.w / 2, 620, px, c1(t), (c2 || c1)(t), (c3 || (() => t.bg))(t));
+      bars(ctx, t, [hi, lo].map(p => ({ label: N(p.name), value: o.val(p), text: o.fmt(o.val(p)) })), 1080);
+      if (o.note) line(ctx, t, typeof o.note === 'function' ? o.note(N(hi.name), N(lo.name)) : o.note, 1560, 44);
+      footer(ctx, t);
+    }
+  };
+}
+
+// Grupta kazanan kartı
+function champ(o, s, N) {
+  const ppl = [...s.people].sort((a, b) => o.val(b) - o.val(a));
+  if (o.val(ppl[0]) < (o.min ?? 3)) return null;
+  return {
+    id: o.id, title: o.kicker, draw(ctx, t) {
+      header(ctx, t, o.kicker, o.title(N(ppl[0].name)));
+      const [sp, px, c1, c2, c3] = o.sprite;
+      sprite(ctx, sp, W / 2 - SPR[sp][0].length * px / 2, 600, px, c1(t), (c2 || c1)(t), (c3 || (() => t.bg))(t));
+      bars(ctx, t, ppl.slice(0, 4).map(p => ({ label: N(p.name), value: o.val(p), text: o.fmt(o.val(p)) })), 880);
+      if (o.note) line(ctx, t, o.note, 1690, 36);
+      footer(ctx, t);
+    }
+  };
+}
+
+const A = t => t.a, B = t => t.b, F = t => t.fg, Y = () => C.yellow, R = () => C.red, WH = () => '#ffffff';
+const times = n => n + ' kez';
+
+function sharedDefs() {
+  return [
+    { id: 'kahkaha', kicker: 'KAHKAHA METRE', val: p => p.laugh, fmt: times, sprite: ['laugh', 40, Y, Y, () => C.ink],
+      title: (w) => `En çok ${w} gülüyor`, tie: 'İkiniz de aynı esprilere gülüyorsunuz', gtitle: w => `Grubun gülen yüzü: ${w}`,
+      note: '"hahaha", "sjsjsj", 😂 sayıldı' },
+    { id: 'ozur', kicker: 'ÖZÜR DİLERİM', val: p => p.sorry, fmt: times, sprite: ['flower', 40, () => C.pink, () => C.green, Y], min: 2,
+      title: (w, l) => `Özrü hep ${w} diliyor`, tie: 'Özürde eşitlik var', gtitle: w => `Grubun özür makinesi: ${w}`,
+      note: '"Özür dilerim", "kusura bakma", "pardon"' },
+    { id: 'soru', kicker: 'SORU MAKİNESİ', val: p => p.questions, fmt: n => n + ' soru', sprite: ['qmark', 44, A],
+      title: (w) => `${w} sürekli soru soruyor`, tie: 'İkiniz de meraklısınız', gtitle: w => `Grubun meraklısı: ${w}`,
+      note: (w, l) => `Cevaplayan taraf: ${l}` },
+    { id: 'tamam', kicker: 'TAMAMCI', val: p => p.ok, fmt: times, sprite: ['mask', 40, A], min: 3,
+      title: (w) => `${w} "tamam" deyip geçiyor`, tie: 'İkiniz de "tamam"cısınız', gtitle: w => `Grubun "tamam"cısı: ${w}`,
+      note: 'Sadece "tamam", "tmm", "ok" yazılan mesajlar' },
+    { id: 'destan', kicker: 'DESTAN YAZARI', val: p => Math.round(p.wordsPerMsg * 10) / 10, fmt: n => String(n).replace('.', ',') + ' kelime', sprite: ['scroll', 40, F, F, A], min: 1,
+      title: (w, l) => `${w} destan yazıyor, ${l} telgraf çekiyor`, tie: 'Mesaj uzunluklarınız aynı', gtitle: w => `Grubun romancısı: ${w}`,
+      note: 'Mesaj başına ortalama kelime' },
+    { id: 'medya', kicker: 'FOTOĞRAF MUHABİRİ', val: p => p.media, fmt: n => n + ' medya', sprite: ['camera', 40, F, F, A], min: 5,
+      title: (w) => `Fotoğrafları hep ${w} atıyor`, tie: 'Fotoğraflarda eşitlik var', gtitle: w => `Grubun muhabiri: ${w}`,
+      note: 'Fotoğraf, video, ses ve çıkartmalar' },
+    { id: 'silinen', kicker: 'SİLİNEN MESAJLAR', val: p => p.deleted, fmt: n => n + ' mesaj', sprite: ['trash', 40, F], min: 2,
+      title: (w) => `${w} yazıp yazıp siliyor 👀`, tie: 'İkiniz de pişman oluyorsunuz', gtitle: w => `Grubun pişmanı: ${w}`,
+      note: '"Bu mesaj silindi"' },
+  ];
+}
+
+function hourCard(s) {
+  return {
+    id: 'saat', title: 'Sohbet saatiniz', draw(ctx, t) {
+      const ph = String(s.peakHour).padStart(2, '0');
+      header(ctx, t, 'SOHBET SAATİ', `En hareketli saat ${ph}:00`);
+      sprite(ctx, 'clock', W / 2 - 140, 600, 40, t.a, t.a, t.bg);
+      columns(ctx, t, s.perHour, s.perHour.map((_, i) => String(i).padStart(2, '0')), 1000, 500, 6);
+      const night = s.perHour.slice(0, 5).reduce((a, b) => a + b, 0) / s.total;
+      line(ctx, t, night > 0.12 ? 'Gece kuşu bir sohbet bu' : s.peakHour < 12 ? 'Sabahçısınız' : 'Akşamları canlanıyorsunuz', 1660, 48);
+      footer(ctx, t);
+    }
+  };
+}
+
+function weekdayCard(s) {
+  const i = s.perWeekday.indexOf(Math.max(...s.perWeekday));
+  return {
+    id: 'gunler', title: 'Haftanın günü', draw(ctx, t) {
+      header(ctx, t, 'HAFTANIN GÜNÜ', `En çok ${WD[i]} konuşuyorsunuz`);
+      sprite(ctx, 'cal', W / 2 - 140, 600, 40, t.a, t.a, t.bg);
+      columns(ctx, t, s.perWeekday, ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], 1000, 500);
+      const wk = (s.perWeekday[5] + s.perWeekday[6]) / s.total;
+      line(ctx, t, wk < 0.2 ? 'Hafta sonu sessizlik var 🤔' : wk > 0.35 ? 'Hafta sonları dolu dolu' : 'Her gün aynı tempo', 1660, 48);
+      footer(ctx, t);
+    }
+  };
+}
+
+function monthCard(s) {
+  const pm = s.perMonth.slice(-12);
+  if (pm.length < 3) return null;
+  const vals = pm.map(x => x[1]);
+  const i = vals.indexOf(Math.max(...vals));
+  const [y, m] = pm[i][0].split('-').map(Number);
+  return {
+    id: 'aylar', title: 'En sıcak ay', draw(ctx, t) {
+      header(ctx, t, 'EN SICAK AY', `${TR_MONTH[m - 1]} ${y} alev almış`);
+      sprite(ctx, 'fire', W / 2 - 140, 600, 40, C.red, C.red, C.yellow);
+      columns(ctx, t, vals, pm.map(x => MSHORT[+x[0].slice(5) - 1]), 1000, 500, pm.length > 8 ? 2 : 1);
+      line(ctx, t, `O ay ${num(vals[i])} mesaj`, 1660, 48);
+      footer(ctx, t);
+    }
+  };
+}
+
+function streakCard(s) {
+  if (s.bestStreak < 3) return null;
+  const [y, m, d] = (s.busiest?.day || '').split('-').map(Number);
+  return {
+    id: 'seri', title: 'Seri', draw(ctx, t) {
+      header(ctx, t, 'SERİ', 'Hiç ara vermediğiniz günler');
+      sprite(ctx, 'fire', W / 2 - 140, 560, 40, C.red, C.red, C.yellow);
+      ctx.font = font(220); big(ctx, t, s.bestStreak + ' gün', 1040);
+      line(ctx, t, 'üst üste mesajlaştınız', 1150, 56);
+      if (s.busiest) line(ctx, t, `Rekor gün: ${d} ${TR_MONTH[m - 1]} ${y}, ${num(s.busiest.count)} mesaj`, 1380, 48, t.a, 700);
+      footer(ctx, t);
+    }
+  };
+}
+
+function emojiCard(s, N) {
+  const ppl = s.people.filter(p => p.topEmoji).slice(0, s.isGroup ? 4 : 2);
+  if (!ppl.length) return null;
+  return {
+    id: 'emoji', title: 'Emoji kimliği', draw(ctx, t) {
+      header(ctx, t, 'EMOJİ KİMLİĞİ', s.isGroup ? 'Herkesin bir emojisi var' : 'Siz emojiyle konuşuyorsunuz');
+      const rows = ppl.length, gap = rows > 2 ? 280 : 420, y0 = rows > 2 ? 720 : 760;
+      ppl.forEach((p, i) => {
+        const y = y0 + i * gap;
+        ctx.fillStyle = t.fg; ctx.globalAlpha = 0.12; ctx.fillRect(80, y - 40, W - 160, gap - 60); ctx.globalAlpha = 1;
+        ctx.fillStyle = t.fg; ctx.font = font(64); ctx.textAlign = 'left';
+        ctx.fillText(N(p.name), 120, y + (gap - 60) / 2);
+        ctx.font = font(40, 500); ctx.fillText(p.topEmoji[1] + ' kez', 120, y + (gap - 60) / 2 + 60);
+        emojiText(ctx, p.topEmoji[0], W - 240, y + (gap - 60) / 2 + 50, rows > 2 ? 150 : 200);
+      });
+      footer(ctx, t);
+    }
+  };
+}
+
+function wordCard(s, N) {
+  const ppl = s.people.filter(p => p.topWord).slice(0, s.isGroup ? 4 : 2);
+  if (!ppl.length) return null;
+  return {
+    id: 'kelime', title: 'İmza kelimesi', draw(ctx, t) {
+      header(ctx, t, 'İMZA KELİMESİ', 'Herkesin bir lafı var');
+      sprite(ctx, 'bubble', W / 2 - 180, 560, 40, t.a, t.a, t.bg);
+      ppl.forEach((p, i) => {
+        const y = 960 + i * 190;
+        ctx.fillStyle = t.fg; ctx.font = font(52, 500); ctx.textAlign = 'left'; ctx.fillText(N(p.name), 100, y);
+        ctx.fillStyle = t.a; ctx.textAlign = 'right';
+        ctx.font = font(fit(ctx, '"' + p.topWord[0] + '"', 76, 600, 700));
+        ctx.fillText('"' + p.topWord[0] + '"', W - 100, y);
+        ctx.fillStyle = t.fg; ctx.globalAlpha = .6; ctx.font = font(34, 400); ctx.fillText(p.topWord[1] + ' kez', W - 100, y + 56); ctx.globalAlpha = 1;
+      });
+      footer(ctx, t);
+    }
+  };
+}
+
+// Sohbet kişiliği: en baskın özelliğe göre bir tip
+const TYPES = [
+  { k: s => s.perHour.slice(0, 5).reduce((a, b) => a + b, 0) / s.total * 4, name: 'Gece Kuşları', sp: 'moon', d: 'Herkes uyurken siz konuşuyorsunuz.' },
+  { k: s => s.people.reduce((a, p) => a + p.morning, 0) / Math.max(1, s.activeDays) * 1.5, name: 'Günaydın Takımı', sp: 'sun', d: 'Güne birbirinizle başlıyorsunuz.' },
+  { k: s => { const r = s.people.map(p => p.replyMedian).filter(x => x != null); return r.length ? Math.min(1.2, 60000 / Math.max(1, Math.max(...r))) : 0; }, name: 'Şimşek Cevapçılar', sp: 'bolt', d: 'Mesaj düşer düşmez cevap geliyor.' },
+  { k: s => s.people.reduce((a, p) => a + p.laugh, 0) / s.total * 6, name: 'Kahkaha Kulübü', sp: 'laugh', d: 'Bu sohbette gülmeden geçen gün yok.' },
+  { k: s => s.people.reduce((a, p) => a + p.love, 0) / s.total * 10, name: 'Tatlı Çift', sp: 'heart', d: 'Şeker komasına girmek üzeresiniz.' },
+  { k: s => s.people.reduce((a, p) => a + p.wordsPerMsg, 0) / s.people.length / 12, name: 'Destan Yazarları', sp: 'scroll', d: 'Mesaj değil, mektup yazıyorsunuz.' },
+  { k: s => s.bestStreak / 60, name: 'Ayrılmaz İkili', sp: 'fire', d: 'Bir gün bile ara vermiyorsunuz.' },
+];
+
+function typeCard(s) {
+  const best = TYPES.map(x => ({ ...x, score: x.k(s) })).sort((a, b) => b.score - a.score)[0];
+  const name = s.isGroup && best.name === 'Tatlı Çift' ? 'Sevgi Dolu Grup' : s.isGroup && best.name === 'Ayrılmaz İkili' ? 'Ayrılmaz Grup' : best.name;
+  return {
+    id: 'kisilik', title: 'Sohbet kişiliği', draw(ctx, t) {
+      header(ctx, t, 'SOHBET KİŞİLİĞİ', s.isGroup ? 'Grubunuzun tipi' : 'Sizin tipiniz');
+      sprite(ctx, best.sp, W / 2 - SPR[best.sp][0].length * 30, 600, 60, t.a, t.a, t.bg);
+      ctx.font = font(130); const sz = fit(ctx, name, 130, W - 160, 700);
+      ctx.fillStyle = t.fg; ctx.textAlign = 'center'; ctx.fillText(name, W / 2, 1220);
+      line(ctx, t, best.d, 1360, 56);
+      footer(ctx, t);
+    }
+  };
+}
+
 export function buildCards(stats, N) {
-  return stats.people.length <= 1 ? [summaryCard(stats, N)] : stats.isGroup ? groupCards(stats, N) : coupleCards(stats, N);
+  if (stats.people.length <= 1) return [summaryCard(stats, N)];
+  const base = (stats.isGroup ? groupCards(stats, N) : coupleCards(stats, N)).filter(c => c.id !== 'ozet');
+  const defs = sharedDefs();
+  const extra = stats.isGroup
+    ? defs.map(d => champ({ ...d, title: d.gtitle, note: typeof d.note === 'string' ? d.note : null }, stats, N))
+    : defs.map(d => vs(d, stats, N));
+  const pick = id => extra.find(c => c && c.id === id);
+  const order = [
+    ...base.slice(0, 3),
+    hourCard(stats), pick('kahkaha'), emojiCard(stats, N),
+    ...base.slice(3),
+    pick('soru'), weekdayCard(stats), pick('ozur'), wordCard(stats, N), pick('destan'),
+    pick('tamam'), monthCard(stats), pick('medya'), streakCard(stats), pick('silinen'),
+    typeCard(stats), summaryCard(stats, N),
+  ];
+  return order.filter(Boolean);
 }
 
 export async function renderCard(card, i, stats, N) {
