@@ -1,6 +1,7 @@
 // Pixel-art paylaşım kartlarını canvas ile çizer (1080x1920, hikâye boyutu).
 
-export const SITE = 'orhan123.github.io/kimkimeyaziyor';
+import { SITE_HOST as SITE } from './config.js?v=4';
+export { SITE };
 
 const W = 1080, H = 1920;
 const C = {
@@ -40,11 +41,15 @@ const SPR = {
   sleep: ['1111111', '0000011', '0001100', '0110000', '1111111'],
   mask: ['1111111', '1311131', '1111111', '1100011', '0111110'],
   envelope: ['111111111', '133333331', '113333311', '131131131', '133111331', '133333331', '111111111'],
+  mic: ['0011100', '0111110', '0111110', '0111110', '1011101', '0100010', '0011100', '0001000', '0111110'],
   bolt: ['000110', '001100', '011000', '111110', '001100', '011000', '110000'],
 };
 
+let CUR = null; // o an çizilen kartın teması: arka planla aynı renkte sprite görünmesin diye
 function sprite(ctx, name, x, y, px, c1, c2 = c1, c3 = '#ffffff') {
   const rows = SPR[name];
+  const same = c => CUR && c && c.toLowerCase() === CUR.bg.toLowerCase();
+  if (same(c1)) c1 = CUR.fg; if (same(c2)) c2 = CUR.fg; if (same(c3)) c3 = CUR.a;
   rows.forEach((r, j) => [...r].forEach((v, i) => {
     if (v === '0') return;
     ctx.fillStyle = v === '1' ? c1 : v === '2' ? c2 : c3;
@@ -190,11 +195,11 @@ function coupleCards(s, N) {
   if (s.longestGap.ms > 3 * 3600e3) {
     cards.push({
       id: 'kusluk', title: 'Küslük rekoru', draw(ctx, t) {
-        header(ctx, t, 'KÜSLÜK REKORU', 'En uzun sessizliğiniz');
+        header(ctx, t, 'KÜSLÜĞÜ BOZAN', `Küslüğü ${N(s.longestGap.breaker)} bozdu`);
         sprite(ctx, 'zzz', W / 2 - 100, 560, 40, t.a);
         ctx.font = font(220); big(ctx, t, fmtDur(s.longestGap.ms), 1000);
         line(ctx, t, `${fmtDate(s.longestGap.from)} → ${fmtDate(s.longestGap.to)}`, 1160, 48);
-        line(ctx, t, `Sessizliği ${N(s.longestGap.breaker)} bozdu`, 1340, 68, t.a, 700);
+        line(ctx, t, 'En uzun sessizliğiniz buydu', 1340, 60, t.a, 700);
         footer(ctx, t);
       }
     });
@@ -405,6 +410,15 @@ function sharedDefs() {
     { id: 'ozlem', kicker: 'ÖZLEM SAYACI', val: p => p.miss, fmt: times, sprite: ['envelope', 40, () => C.pink, () => C.pink, () => C.cream], min: 1,
       title: (w, l) => `${w} daha çok özlüyor`, tie: 'İkiniz de birbirinizi aynı özlüyorsunuz', gtitle: w => `Grubu en çok özleyen: ${w}`,
       note: '"Özledim", "özlüyorum", "miss you"' },
+    { id: 'iyigece', kicker: "İYİ GECELER'Cİ", val: p => p.gn, fmt: times, sprite: ['moon', 40, Y], min: 2,
+      title: (w) => `İyi geceleri hep ${w} diyor`, tie: 'İyi geceler yarışı berabere', gtitle: w => `Grubun iyi geceler'cisi: ${w}`,
+      note: '"İyi geceler", "tatlı rüyalar", "iyi uykular"' },
+    { id: 'sesli', kicker: 'SESLİ MESAJ KRALI', val: p => p.audio, fmt: n => n + ' ses', sprite: ['mic', 36, A, A, WH], min: 3,
+      title: (w) => `${w} yazmıyor, konuşuyor`, tie: 'Sesli mesajda eşitlik', gtitle: w => `Grubun podcast'çisi: ${w}`,
+      note: 'Gönderilen sesli mesajlar' },
+    { id: 'burst', kicker: 'CEVAP BEKLEMEYEN', val: p => p.maxBurst, fmt: n => n + ' üst üste', sprite: ['bubble', 40, A, A, F], min: 6,
+      title: (w) => `${w} cevap beklemeden yazıyor`, tie: 'İkiniz de seri yazıyorsunuz', gtitle: w => `Grubun seri yazanı: ${w}`,
+      note: 'Araya kimse girmeden gönderilen en uzun mesaj serisi' },
     { id: 'soru', kicker: 'SORU MAKİNESİ', val: p => p.questions, fmt: n => n + ' soru', sprite: ['qmark', 44, A],
       title: (w) => `${w} sürekli soru soruyor`, tie: 'İkiniz de meraklısınız', gtitle: w => `Grubun meraklısı: ${w}`,
       note: (w, l) => `Cevaplayan taraf: ${l}` },
@@ -549,6 +563,39 @@ function typeCard(s) {
   };
 }
 
+function awardsCard(s, N) {
+  const ppl = s.people.filter(p => p.msgs >= Math.max(3, s.total * 0.02));
+  const best = (f, min = 1) => { const w = [...ppl].sort((a, b) => f(b) - f(a))[0]; return w && f(w) >= min ? w : null; };
+  const rate = k => p => p[k] / Math.max(1, p.msgs);
+  const rows = [
+    ['En geveze', s.people[0]],
+    ["Günaydın'cı", best(p => p.morning, 2)],
+    ["İyi geceler'ci", best(p => p.gn, 2)],
+    ['Kahkaha makinesi', best(rate('laugh'), 0.01)],
+    ['Özür ustası', best(p => p.sorry, 2)],
+    ["Tamam'cı", best(rate('ok'), 0.01)],
+    ['Gece kuşu', best(p => p.night, 3)],
+    ['Küslüğü bozan', s.longestGap.breaker && s.longestGap.ms > 86400e3 ? { name: s.longestGap.breaker } : null],
+    ['Sesli mesaj kralı', best(p => p.audio, 3)],
+  ].filter(r => r[1]).slice(0, 6);
+  if (rows.length < 3) return null;
+  return {
+    id: 'oduller', title: 'Sohbet ödülleri', draw(ctx, t) {
+      header(ctx, t, 'SOHBET ÖDÜLLERİ', s.isGroup ? 'Grubun ödül töreni' : 'Ödül töreni');
+      let y = 560;
+      rows.forEach(([k, p], i) => {
+        ctx.fillStyle = '#000'; ctx.globalAlpha = .35; ctx.fillRect(90, y + 10, W - 170, 150); ctx.globalAlpha = 1;
+        ctx.fillStyle = i % 2 ? t.b : t.a; ctx.fillRect(80, y, W - 170, 150);
+        sprite(ctx, 'star', 110, y + 45, 10, t.bg);
+        ctx.fillStyle = t.bg; ctx.textAlign = 'left'; ctx.font = font(40, 500); ctx.fillText(k, 200, y + 62);
+        ctx.font = font(fit(ctx, N(p.name), 64, W - 340, 700)); ctx.fillText(N(p.name), 200, y + 126);
+        y += 172;
+      });
+      footer(ctx, t);
+    }
+  };
+}
+
 export function buildCards(stats, N) {
   if (stats.people.length <= 1) return [summaryCard(stats, N)];
   const base = (stats.isGroup ? groupCards(stats, N) : coupleCards(stats, N)).filter(c => c.id !== 'ozet');
@@ -558,12 +605,14 @@ export function buildCards(stats, N) {
     : defs.map(d => vs(d, stats, N));
   const pick = id => extra.find(c => c && c.id === id);
   const order = [
-    ...base.slice(0, 3),
+    base[0], awardsCard(stats, N),
+    ...base.slice(1, 3),
     hourCard(stats), pick('kahkaha'), emojiCard(stats, N),
     ...base.slice(3),
     pick('ozlem'),
     pick('soru'), weekdayCard(stats), pick('ozur'), wordCard(stats, N), pick('destan'),
     pick('tamam'), monthCard(stats), pick('medya'), streakCard(stats), pick('silinen'),
+    pick('iyigece'), pick('sesli'), pick('burst'),
     typeCard(stats), summaryCard(stats, N),
   ];
   return order.filter(Boolean);
@@ -574,6 +623,7 @@ export async function renderCard(card, i, stats, N) {
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   const t = THEMES[i % THEMES.length];
+  CUR = t;
   bgPattern(ctx, t, i + 3);
   ctx.textBaseline = 'alphabetic';
   card.draw(ctx, t, stats, N);

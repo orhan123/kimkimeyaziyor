@@ -1,6 +1,7 @@
-import { parseChat, textFromFile } from './parser.js?v=3';
-import { computeStats } from './stats.js?v=3';
-import { buildCards, renderCard } from './cards.js?v=3';
+import { parseChat, textFromFile } from './parser.js?v=4';
+import { computeStats } from './stats.js?v=4';
+import { buildCards, renderCard } from './cards.js?v=4';
+import { SITE_URL } from './config.js?v=4';
 
 // ---- Sayaç: sadece olay sayısı gönderilir (ör. "analiz tamamlandı +1").
 // Sohbet içeriği, isim, dosya veya kişisel bilgi asla gönderilmez.
@@ -18,20 +19,10 @@ count('ziyaret');
 const $ = id => document.getElementById(id);
 const state = { stats: null, cards: [], showNames: false, canvases: [] };
 
-// İsim gizleme: varsayılan olarak baş harf
+// İsim gizleme: varsayılan olarak "Kişi A", "Kişi B"...
 function makeNamer(people, show) {
-  const used = new Map();
-  return name => {
-    if (show) return name.length > 14 ? name.slice(0, 13) + '…' : name;
-    if (!used.has(name)) {
-      let ini = (name.trim()[0] || '?').toLocaleUpperCase('tr');
-      let label = ini + '.';
-      let n = 2;
-      while ([...used.values()].includes(label)) label = ini + n++ + '.';
-      used.set(name, label);
-    }
-    return used.get(name);
-  };
+  const map = new Map(people.map((p, i) => [p.name, 'Kişi ' + (i < 26 ? String.fromCharCode(65 + i) : i + 1)]));
+  return name => show ? (name.length > 14 ? name.slice(0, 13) + '…' : name) : (map.get(name) || name);
 }
 
 function setView(v) {
@@ -59,6 +50,11 @@ async function handleFile(file) {
       ? 'Telefonunun tarayıcısı bu .zip dosyasını açamadı. Dosyanın içindeki _chat.txt dosyasını seçmeyi dene.'
       : 'Bu dosyayı açamadım. WhatsApp\'tan dışa aktardığın .txt ya da .zip dosyasını seç.');
   }
+  await runText(text, false);
+}
+
+async function runText(text, sample) {
+  state.sample = sample;
   const r = parseChat(text);
   if (!r.ok) {
     count('hata-bicim');
@@ -70,8 +66,8 @@ async function handleFile(file) {
   }
   state.stats = computeStats(r.msgs);
   r.msgs.length = 0; // mesajları bellekten bırak
-  count('analiz');
-  count(state.stats.isGroup ? 'analiz-grup' : 'analiz-ikili');
+  count(sample ? 'ornek' : 'analiz');
+  if (!sample) count(state.stats.isGroup ? 'analiz-grup' : 'analiz-ikili');
   await draw();
   setView('view-result');
 }
@@ -104,9 +100,9 @@ async function draw() {
     wrap.append(fig);
   }
   $('card-count').textContent = state.cards.length + ' kart';
-  $('kind-note').textContent = state.stats.isGroup
+  $('kind-note').textContent = (state.sample ? 'Örnek sohbet · ' : '') + (state.stats.isGroup
     ? `${state.stats.people.length} kişilik grup, ${state.stats.total.toLocaleString('tr-TR')} mesaj`
-    : `${state.stats.total.toLocaleString('tr-TR')} mesaj, ${state.stats.activeDays.toLocaleString('tr-TR')} gün`;
+    : `${state.stats.total.toLocaleString('tr-TR')} mesaj, ${state.stats.activeDays.toLocaleString('tr-TR')} gün`);
 }
 
 function blobOf(i) { return new Promise(r => state.canvases[i].toBlob(r, 'image/png')); }
@@ -117,7 +113,7 @@ async function shareCard(i) {
   const file = new File([blob], fname(i), { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], text: 'Sen de dene: https://orhan123.github.io/kimkimeyaziyor' });
+      await navigator.share({ files: [file], text: 'Seninkini dene: ' + SITE_URL });
       count('paylas');
       return;
     } catch (e) { if (e.name === 'AbortError') return; }
@@ -147,7 +143,33 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500);
 }
 
+// ---- örnek sohbet (gerçek kimsenin değil, sayfada üretilir)
+function demoText() {
+  const A = 'Deniz', B = 'Ece', lines = [];
+  const say = ['günaydın ☀️', 'günaydın canım', 'tamam', 'tmm', 'iyi geceler 🌙', 'tatlı rüyalar', 'hahaha çok iyi', 'sjsjsjs', 'seni seviyorum ❤️', 'özledim', 'pardon geç gördüm', 'kusura bakma', 'ne zaman geliyorsun?', 'akşam ne yapıyoruz?', '<Medya dahil edilmedi>', 'naber', 'geliyorum', 'haha 😂😂', 'bunu gördün mü', 'yok ya', 'olur 👍', 'çok iyiymiş', 'yarın konuşuruz', 'uyudun mu?', 'kahve?', 'sonra ararım', 'aşkım', 'film izleyelim mi'];
+  let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const p2 = n => String(n).padStart(2, '0');
+  for (let d = 0; d < 90; d++) {
+    if (d === 40 || d === 41) continue; // küslük :)
+    let t = new Date(2026, 8, 1 + d, 7 + Math.floor(rnd() * 16), Math.floor(rnd() * 60));
+    let who = rnd() < .6 ? B : A;
+    const n = 4 + Math.floor(rnd() * 16);
+    for (let i = 0; i < n; i++) {
+      t = new Date(t.getTime() + (who === A ? 1 + rnd() * 30 : 1 + rnd() * 6) * 60000);
+      lines.push(`${p2(t.getDate())}.${p2(t.getMonth() + 1)}.${t.getFullYear()} ${p2(t.getHours())}:${p2(t.getMinutes())} - ${who}: ${say[Math.floor(rnd() * say.length)]}`);
+      if (rnd() < (who === B ? .4 : .7)) who = who === A ? B : A;
+    }
+  }
+  return lines.join('\n');
+}
+
 // ---- olaylar
+$('demo').addEventListener('click', async () => { $('err').hidden = true; setView('view-busy'); await new Promise(r => setTimeout(r, 50)); await runText(demoText(), true); });
+$('copylink').addEventListener('click', async () => {
+  count('adres-kopyala');
+  try { await navigator.clipboard.writeText(SITE_URL); toast('Sayfa adresi kopyalandı. Hikâyende bağlantı çıkartmasına yapıştırabilirsin.'); }
+  catch (e) { toast('Kopyalanamadı. Adres: ' + SITE_URL); }
+});
 $('file').addEventListener('change', e => handleFile(e.target.files[0]));
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));

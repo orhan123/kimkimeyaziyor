@@ -77,6 +77,7 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
         <div class="drop" id="drop">
           <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip" hidden>
           <label for="file" class="btn primary big" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Sohbet dosyanı seç</label>
+          <p style="margin:14px 0 0"><button type="button" class="btn" id="demo">Örnekle dene</button></p>
           <p class="hint" style="margin:12px 0 0">.txt ya da .zip. Bilgisayardaysan dosyayı buraya sürükleyebilirsin.</p>
         </div>
         <div class="err" id="err" hidden></div>
@@ -114,7 +115,7 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
     <section class="box faq" aria-labelledby="faq">
       <h2 id="faq">Sık sorulanlar</h2>
       <details><summary>Sohbetim bir yere gönderiliyor mu?</summary><p>Hayır. Dosya senin tarayıcında okunur ve sayfayı kapatınca silinir. Sayfa sadece "bir analiz yapıldı" gibi isimsiz sayılar tutar; mesaj, isim ya da dosya içeriği asla gönderilmez.</p></details>
-      <details><summary>Kartlarda isimler görünüyor mu?</summary><p>Varsayılan olarak sadece baş harfler görünür. İstersen sonuç ekranında "İsimleri göster"i açabilirsin.</p></details>
+      <details><summary>Kartlarda isimler görünüyor mu?</summary><p>Varsayılan olarak isimler yerine "Kişi A", "Kişi B" yazar. İstersen sonuç ekranında "İsimleri göster"i açabilirsin.</p></details>
       <details><summary>WhatsApp'ın resmi uygulaması mı?</summary><p>Hayır. Bu sayfanın WhatsApp ya da Meta ile bir bağlantısı yoktur.</p></details>
       <details><summary>Grup sohbetleri olur mu?</summary><p>Olur. Grupta en geveze kişi, sessiz kahraman ve "sohbet katili" kartları çıkar.</p></details>
     </section>
@@ -135,7 +136,8 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
       <label class="toggle"><input type="checkbox" id="names"> İsimleri göster</label>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="hint">Paylaş'a basınca WhatsApp durumuna, Instagram hikâyesine ya da istediğin yere gönderebilirsin.</p>
+    <p class="hint">Paylaş'a basınca WhatsApp durumuna, Instagram hikâyesine ya da istediğin yere gönderebilirsin. Paylaş açılmazsa kartı indir ya da görsele basılı tutup kaydet.</p>
+    <p><button type="button" class="btn" id="copylink">Sayfa adresini kopyala</button></p>
 
     <div class="premium">
       <h2>Detaylı çift raporu geliyor</h2>
@@ -152,6 +154,6 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
   </footer>
 </main>
 <div id="toast" hidden role="status"></div>
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

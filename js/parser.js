@@ -68,7 +68,8 @@ export function parseChat(text) {
     body = body.replace(EDITED_RE, '').trim();
     if (body.length < 300 && SYSTEM_RE.test(body)) continue;
     const kind = MEDIA_RE.test(body) ? 'media' : DELETED_RE.test(body) ? 'deleted' : 'text';
-    msgs.push({ t, author, body: kind === 'text' ? body : '', kind });
+    const mtype = kind !== 'media' ? null : /ses|audio/i.test(body) ? 'audio' : /görüntü|image|fotoğraf|photo/i.test(body) ? 'photo' : 'other';
+    msgs.push({ t, author, body: kind === 'text' ? body : '', kind, mtype });
   }
   if (!msgs.length) return { ok: false, error: 'empty' };
   msgs.sort((x, y) => x.t - y.t);

@@ -10,6 +10,7 @@ const EMOJI_RE = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictograp
 const MORNING_RE = /\b(günaydın|gunaydin|günaydınn+|gnydn|gnaydın|good morning|morning|gm)\b/iu;
 const LOVE_RE = /(seni seviyorum|seviyorum seni|seni çok seviyorum|love you|ily\b|aşkım|askim|sevgilim|canım|canim|bebeğim|bebegim)/iu;
 const MISS_RE = /(?<!\p{L})([öo]zl(edim|üyorum|uyorum|edin|edik|emişim|emisim|eyeceğim|eyecegim|edinmi|edin mi)|miss(ed)? (you|u)(?!\p{L}))/iu;
+const NIGHT_RE = /(iyi geceler|iyi gece|iyi uykular|tatlı rüyalar|tatli ruyalar|good night|gece gece|gn\b)/iu;
 const OK_RE = /^(tamam|tmm|tm|ok|okey|okay|peki|olur|aynen)[.!]*$/iu;
 const LAUGH_RE = /(ha){2,}|(ah){2,}|(sj|js|ks|sk|kd|dk){2,}|asdf|xd\b|😂|🤣|lol\b/iu;
 const SORRY_RE = /(özür dilerim|ozur dilerim|kusura bakma|pardon|affet|sorry)/iu;
@@ -35,7 +36,7 @@ export function computeStats(msgs, opts = {}) {
   const P = name => {
     if (!people.has(name)) people.set(name, {
       name, msgs: 0, words: 0, media: 0, starts: 0, morning: 0, love: 0, ok: 0, laugh: 0, sorry: 0,
-      night: 0, questions: 0, miss: 0, deleted: 0, textMsgs: 0, lastWord: 0, replies: [], wordMap: new Map(), emojiMap: new Map(),
+      night: 0, questions: 0, miss: 0, gn: 0, audio: 0, photo: 0, burst: 0, maxBurst: 0, deleted: 0, textMsgs: 0, lastWord: 0, replies: [], wordMap: new Map(), emojiMap: new Map(),
       longest: 0,
     });
     return people.get(name);
@@ -43,13 +44,15 @@ export function computeStats(msgs, opts = {}) {
 
   const allWords = new Map(), allEmoji = new Map(), perDay = new Map(), perHour = new Array(24).fill(0), perWeekday = new Array(7).fill(0), perMonth = new Map();
   let longestGap = { ms: 0, from: null, to: null, breaker: null };
-  let prev = null;
+  let prev = null, run = 0;
 
   for (const m of msgs) {
     const p = P(m.author);
     p.msgs++;
     if (m.kind === 'media') p.media++;
     if (m.kind === 'deleted') p.deleted++;
+    if (m.mtype === 'audio') p.audio++;
+    if (m.mtype === 'photo') p.photo++;
     const h = m.t.getHours();
     perHour[h]++;
     perWeekday[(m.t.getDay() + 6) % 7]++;
@@ -76,6 +79,7 @@ export function computeStats(msgs, opts = {}) {
       if (MORNING_RE.test(b) && h >= 4 && h < 14) p.morning++;
       if (LOVE_RE.test(b)) p.love++;
       if (MISS_RE.test(b)) p.miss++;
+      if (NIGHT_RE.test(b) && (h >= 20 || h < 5)) p.gn++;
       if (OK_RE.test(b.trim())) p.ok++;
       if (LAUGH_RE.test(b)) p.laugh++;
       if (SORRY_RE.test(b)) p.sorry++;
@@ -92,6 +96,9 @@ export function computeStats(msgs, opts = {}) {
       if (prev.author !== m.author && gap < REPLY_MAX) p.replies.push(gap);
       if (gap > longestGap.ms) longestGap = { ms: gap, from: prev.t, to: m.t, breaker: m.author };
     }
+    run = prev && prev.author === m.author && (m.t - prev.t) < 2 * HOUR ? run + 1 : 1;
+    if (run > p.maxBurst) p.maxBurst = run;
+    if (run === 4) p.burst++;
     prev = m;
   }
 
