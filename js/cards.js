@@ -49,7 +49,7 @@ let CUR = null; // o an çizilen kartın teması: arka planla aynı renkte sprit
 function sprite(ctx, name, x, y, px, c1, c2 = c1, c3 = '#ffffff') {
   const rows = SPR[name];
   const same = c => CUR && c && c.toLowerCase() === CUR.bg.toLowerCase();
-  if (same(c1)) c1 = CUR.fg; if (same(c2)) c2 = CUR.fg; if (same(c3)) c3 = CUR.a;
+  if (same(c1)) c1 = CUR.fg; if (same(c2)) c2 = CUR.fg;
   rows.forEach((r, j) => [...r].forEach((v, i) => {
     if (v === '0') return;
     ctx.fillStyle = v === '1' ? c1 : v === '2' ? c2 : c3;

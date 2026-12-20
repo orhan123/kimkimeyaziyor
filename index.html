@@ -7,6 +7,11 @@
 <meta name="description" content="WhatsApp sohbetini yükle; kim daha çok yazıyor, günaydın'ı kim diyor, küslük rekorunuz kaç saat, paylaşılabilir pixel-art kartlarla gör. Sohbetin telefonundan çıkmaz.">
 <meta property="og:title" content="Kim Kime Yazıyor?">
 <meta property="og:description" content="Sevgilin sana mı daha çok yazıyor, sen mi? WhatsApp sohbetinden pixel-art kartlar. Sohbetin telefonundan çıkmaz.">
+<meta property="og:image" content="https://orhan123.github.io/kimkimeyaziyor/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://orhan123.github.io/kimkimeyaziyor/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#24163f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5fa2' d='M1 0h6v1h1v3H7v1H3v1H2v1H1V5H0V1h1z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +28,7 @@ h1{font-size:clamp(40px,9vw,72px);line-height:1.02;margin:12px 0 8px;font-weight
 h1 span{color:var(--pink)}
 h2{font-size:26px;margin:0 0 12px}
 p{margin:0 0 12px}
+.yb{display:inline-block;background:var(--yel);color:#120a22;font-weight:700;padding:4px 12px;margin:0;font-size:18px}
 .lead{font-size:20px;color:var(--mut);max-width:34em}
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center}
 .phone{justify-self:center;width:min(260px,70vw);aspect-ratio:9/16;background:var(--pink);border:6px solid var(--ink);box-shadow:10px 10px 0 #000;padding:18px;display:flex;flex-direction:column;gap:10px;image-rendering:pixelated}
@@ -72,6 +78,7 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
   <div id="view-start">
     <div class="hero">
       <div>
+        <p id="yilbasi" class="yb" hidden>2026 sohbet karneni çıkar</p>
         <h1>Kim kime <span>yazıyor?</span></h1>
         <p class="lead">WhatsApp sohbetini yükle; kim daha çok yazıyor, günaydın'ı kim diyor, küslük rekorunuz kaç saat, hepsini paylaşılabilir kartlarla gör.</p>
         <div class="drop" id="drop">
@@ -154,6 +161,7 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
   </footer>
 </main>
 <div id="toast" hidden role="status"></div>
+<script>{const y=document.getElementById('yilbasi');if(new Date()<new Date(2027,0,1))y.hidden=false;}</script>
 <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>
