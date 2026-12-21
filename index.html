@@ -13,6 +13,9 @@
 <meta property="og:url" content="https://kimkimeyaziyor.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#24163f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5fa2' d='M1 0h6v1h1v3H7v1H3v1H2v1H1V5H0V1h1z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,6 +74,7 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#120a22;padding:12px 18px;border:3px solid #000;font-weight:600;max-width:90vw;z-index:9}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.phone{display:none}}
 @media(prefers-reduced-motion:reduce){.loader{animation:none}}
+.app .noapp{display:none}
 </style>
 </head>
 <body>
@@ -85,6 +89,7 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
           <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip" hidden>
           <label for="file" class="btn primary big" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Sohbet dosyanı seç</label>
           <p style="margin:14px 0 0"><button type="button" class="btn" id="demo">Örnekle dene</button></p>
+          <p style="margin:14px 0 0"><button type="button" class="btn" id="install" hidden>📲 Ana ekrana ekle</button></p>
           <p class="hint" style="margin:12px 0 0">.txt ya da .zip. Bilgisayardaysan dosyayı buraya sürükleyebilirsin.</p>
         </div>
         <div class="err" id="err" hidden></div>
@@ -108,8 +113,8 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
       <ol data-panel="android">
         <li>WhatsApp'ta sohbeti aç, sağ üstteki <b>⋮</b> menüsüne dokun.</li>
         <li><b>Diğer → Sohbeti dışa aktar</b> de, <b>Medya olmadan</b>'ı seç.</li>
-        <li><b>Dosyalara kaydet</b> ya da <b>İndirilenler</b>'i seç.</li>
-        <li>Bu sayfaya dön, <b>Sohbet dosyanı seç</b>'e bas ve kaydettiğin dosyayı seç.</li>
+        <li>Açılan listede <b>Kim Kime Yazıyor</b>'u seç, kartların kendiliğinden hazırlanır.</li>
+        <li class="noapp">Listede yoksa önce bu sayfada <b>Ana ekrana ekle</b>'ye bas (ya da Chrome menüsünden <b>Ana ekrana ekle</b>). Ya da dosyayı <b>Dosyalara kaydet</b>, sonra burada <b>Sohbet dosyanı seç</b>'e bas.</li>
       </ol>
       <ol data-panel="ios" hidden>
         <li>WhatsApp'ta sohbeti aç, en üstteki kişi ya da grup adına dokun.</li>
@@ -162,6 +167,6 @@ footer{margin-top:48px;color:var(--mut);font-size:15px;text-align:center}
 </main>
 <div id="toast" hidden role="status"></div>
 <script>{const y=document.getElementById('yilbasi');if(new Date()<new Date(2027,0,1))y.hidden=false;}</script>
-<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

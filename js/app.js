@@ -188,3 +188,46 @@ document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click',
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== b.dataset.tab; });
 }));
 if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.querySelector('[data-tab="ios"]').click();
+
+// ---- Uygulama (PWA): ana ekrana ekleme ve WhatsApp'tan doğrudan paylaşım
+const isApp = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
+if (isApp) document.documentElement.classList.add('app');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+// Paylaşım listesinden gelen sohbet dosyasını cihazdaki geçici önbellekten al, hemen sil.
+async function takeShared() {
+  const p = new URLSearchParams(location.search).get('paylasim');
+  if (p === null) return;
+  history.replaceState(null, '', location.pathname);
+  if (p !== '1') { count('hata-paylasim'); return showError('Paylaşılan dosyayı alamadım. Sohbeti tekrar "Sohbeti dışa aktar" ile paylaşmayı ya da dosyayı seçmeyi dene.'); }
+  try {
+    const cache = await caches.open('kky-paylasim');
+    const res = await cache.match('/__paylasilan-sohbet');
+    await cache.delete('/__paylasilan-sohbet');
+    if (!res) return showError('Paylaşılan dosya bulunamadı. Sohbeti WhatsApp\'tan tekrar paylaş.');
+    const name = decodeURIComponent(res.headers.get('X-Dosya-Adi') || 'sohbet.txt');
+    const blob = await res.blob();
+    count('paylasimdan-geldi');
+    await handleFile(new File([blob], name, { type: blob.type }));
+  } catch (e) {
+    count('hata-paylasim');
+    showError('Paylaşılan dosyayı açamadım. Sohbet dosyanı seç düğmesiyle dene.');
+  }
+}
+takeShared();
+
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvt = e;
+  $('install').hidden = false;
+});
+$('install').addEventListener('click', async () => {
+  if (!installEvt) return;
+  count('yukle-tik');
+  installEvt.prompt();
+  const r = await installEvt.userChoice.catch(() => null);
+  if (r && r.outcome === 'accepted') { count('yuklendi'); $('install').hidden = true; toast('Eklendi! Artık WhatsApp\'ta "Sohbeti dışa aktar" dediğinde listede Kim Kime Yazıyor çıkacak.'); }
+  installEvt = null;
+});
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
