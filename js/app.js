@@ -1,7 +1,7 @@
 import { parseChat, textFromFile } from './parser.js?v=4';
 import { computeStats } from './stats.js?v=4';
 import { buildCards, renderCard } from './cards.js?v=4';
-import { SITE_URL } from './config.js?v=4';
+import { SITE_URL } from './config.js?v=5';
 
 // ---- Sayaç: sadece olay sayısı gönderilir (ör. "analiz tamamlandı +1").
 // Sohbet içeriği, isim, dosya veya kişisel bilgi asla gönderilmez.

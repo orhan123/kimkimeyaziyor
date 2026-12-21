@@ -1,6 +1,6 @@
 // Pixel-art paylaşım kartlarını canvas ile çizer (1080x1920, hikâye boyutu).
 
-import { SITE_HOST as SITE } from './config.js?v=4';
+import { SITE_HOST as SITE } from './config.js?v=5';
 export { SITE };
 
 const W = 1080, H = 1920;
