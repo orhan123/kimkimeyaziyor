@@ -5,8 +5,32 @@
 const SHARE_CACHE = 'kky-paylasim';
 const SHARE_KEY = '/__paylasilan-sohbet';
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+// İnternet yokken de açılsın diye sayfanın kendi dosyalarının son hali bu cihazda tutulur.
+// Önce her zaman internetten taze sürüm istenir; yalnızca bağlantı yoksa kopya kullanılır.
+const SHELL_CACHE = 'kky-sayfa-v1';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== SHELL_CACHE && k !== SHARE_CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+async function networkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok && res.type === 'basic') cache.put(request, res.clone()).catch(() => {});
+    return res;
+  } catch (err) {
+    const hit = await cache.match(request, { ignoreSearch: request.mode === 'navigate' })
+      || (request.mode === 'navigate' ? await cache.match('/') : null);
+    if (hit) return hit;
+    throw err;
+  }
+}
 
 function pickFile(files) {
   const list = files.filter(f => f && typeof f === 'object' && 'size' in f && f.size > 0);
@@ -41,5 +65,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method === 'POST' && url.origin === self.location.origin && url.pathname === '/paylas') {
     e.respondWith(handleShare(e.request));
   }
-  // Diğer tüm istekler olduğu gibi internetten gelir.
+  else if (e.request.method === 'GET' && url.origin === self.location.origin) {
+    e.respondWith(networkFirst(e.request));
+  }
+  // Başka sitelere giden istekler (yazı tipi, sayaç) olduğu gibi internetten gelir.
 });
