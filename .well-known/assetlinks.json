@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.kimkimeyaziyor.app",
       "sha256_cert_fingerprints": [
+        "36:09:A5:E0:4C:8E:AA:50:AC:26:E3:AB:9F:2E:CD:6C:1F:1C:8C:C4:0B:DC:55:0A:B8:55:6C:9C:4B:20:91:4F",
         "82:42:ED:B2:75:41:DE:3C:34:E9:0D:9F:B5:9F:1E:28:AC:15:F0:72:0A:7F:8E:11:8C:84:95:AB:E8:C7:90:8D"
       ]
     }
